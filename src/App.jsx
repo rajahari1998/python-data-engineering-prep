@@ -23,9 +23,9 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [focusReader, setFocusReader] = useState(false)
 
-  // Default to Topic 4 Q7 (where we resume!)
-  const [selectedTopicId, setSelectedTopicId] = useState('topic-4')
-  const [selectedView, setSelectedView] = useState('t4-q7')
+  // Default to Topic 1 Overview for a clean landing page
+  const [selectedTopicId, setSelectedTopicId] = useState('topic-1')
+  const [selectedView, setSelectedView] = useState('overview')
 
   // Split pane width percentage for left lesson pane
   const [splitPct, setSplitPct] = useState(52)
@@ -43,10 +43,7 @@ export default function App() {
   }
 
   const [editorCode, setEditorCode] = useState(() =>
-    getDefaultSnippet(
-      CURRICULUM_TOPICS.find((t) => t.id === 'topic-4') || CURRICULUM_TOPICS[0],
-      't4-q7'
-    )
+    getDefaultSnippet(CURRICULUM_TOPICS[0], 'overview')
   )
   const [resetSourceCode, setResetSourceCode] = useState(editorCode)
 
@@ -162,7 +159,10 @@ export default function App() {
         )}
 
         <div className="split-container" ref={splitContainerRef}>
-          <div style={{ width: focusReader ? '100%' : `${splitPct}%`, height: '100%' }}>
+          <div
+            className="pane-wrapper"
+            style={{ width: focusReader ? '100%' : `${splitPct}%`, height: '100%' }}
+          >
             <LessonPane
               topic={activeTopic}
               selectedView={selectedView}
@@ -182,7 +182,10 @@ export default function App() {
                 aria-orientation="vertical"
                 aria-label="Resize lesson and playground panels"
               />
-              <div style={{ width: `${100 - splitPct}%`, height: '100%' }}>
+              <div
+                className="pane-wrapper"
+                style={{ width: `${100 - splitPct}%`, height: '100%' }}
+              >
                 <PythonPlayground
                   code={editorCode}
                   onChangeCode={setEditorCode}

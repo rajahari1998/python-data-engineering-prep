@@ -129,6 +129,7 @@ textarea.code-textarea {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
+  white-space: nowrap;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
@@ -540,6 +541,7 @@ textarea.code-textarea {
   padding: 6px 11px;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .primary-btn:disabled {
@@ -736,10 +738,11 @@ textarea.code-textarea {
     flex-direction: column;
     overflow-y: auto;
   }
+  .pane-wrapper,
   .lesson-pane,
   .playground-pane {
     width: 100% !important;
-    height: auto;
+    height: auto !important;
     min-height: 45vh;
   }
   .split-resizer {
