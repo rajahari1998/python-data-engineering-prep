@@ -26,6 +26,10 @@ export default function PythonPlayground({ code, onChangeCode, onResetCode }) {
   const [isPlaying, setIsPlaying] = useState(false)
   const [playSpeedMs, setPlaySpeedMs] = useState(650)
 
+  // Vertical split between editor and output panel (percentage of playground body)
+  const [editorHeightPct, setEditorHeightPct] = useState(46)
+  const [isResizing, setIsResizing] = useState(false)
+  const bodyRef = useRef(null)
   const gutterRef = useRef(null)
   const textareaRef = useRef(null)
 
@@ -54,6 +58,23 @@ export default function PythonPlayground({ code, onChangeCode, onResetCode }) {
   useEffect(() => {
     setIsPlaying(false)
   }, [code])
+
+  useEffect(() => {
+    if (!isResizing) return
+    const handleMouseMove = (e) => {
+      if (!bodyRef.current) return
+      const rect = bodyRef.current.getBoundingClientRect()
+      const nextPct = ((e.clientY - rect.top) / rect.height) * 100
+      setEditorHeightPct(Math.min(78, Math.max(22, nextPct)))
+    }
+    const handleMouseUp = () => setIsResizing(false)
+    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('mouseup', handleMouseUp)
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('mouseup', handleMouseUp)
+    }
+  }, [isResizing])
 
   const handleScrollSync = () => {
     if (gutterRef.current && textareaRef.current) {
@@ -153,33 +174,42 @@ export default function PythonPlayground({ code, onChangeCode, onResetCode }) {
         <span style={{ fontSize: '11.5px', color: 'var(--text-subtle)' }}>{pyStatus}</span>
       </div>
 
-      <div className="editor-shell">
-        <div className="line-gutter" ref={gutterRef} aria-hidden="true">
-          {lines.map((_, idx) => {
-            const lineNum = idx + 1
-            return (
-              <div
-                key={lineNum}
-                className={`gutter-num ${activeHighlightLine === lineNum ? 'active-line' : ''}`}
-              >
-                {lineNum}
-              </div>
-            )
-          })}
+      <div className="playground-body" ref={bodyRef}>
+        <div className="editor-shell" style={{ height: `${editorHeightPct}%` }}>
+          <div className="line-gutter" ref={gutterRef} aria-hidden="true">
+            {lines.map((_, idx) => {
+              const lineNum = idx + 1
+              return (
+                <div
+                  key={lineNum}
+                  className={`gutter-num ${activeHighlightLine === lineNum ? 'active-line' : ''}`}
+                >
+                  {lineNum}
+                </div>
+              )
+            })}
+          </div>
+          <textarea
+            ref={textareaRef}
+            className="code-textarea"
+            value={code}
+            onChange={(e) => onChangeCode(e.target.value)}
+            onScroll={handleScrollSync}
+            onKeyDown={handleKeyDown}
+            spellCheck={false}
+            aria-label="Python code editor"
+          />
         </div>
-        <textarea
-          ref={textareaRef}
-          className="code-textarea"
-          value={code}
-          onChange={(e) => onChangeCode(e.target.value)}
-          onScroll={handleScrollSync}
-          onKeyDown={handleKeyDown}
-          spellCheck={false}
-          aria-label="Python code editor"
-        />
-      </div>
 
-      <div className="runner-panel">
+        <div
+          className={`vertical-resizer ${isResizing ? 'dragging' : ''}`}
+          onMouseDown={() => setIsResizing(true)}
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="Resize code editor and output panel height"
+        />
+
+        <div className="runner-panel">
         <div className="runner-tabs">
           <div className="tab-group">
             <button
@@ -419,6 +449,7 @@ export default function PythonPlayground({ code, onChangeCode, onResetCode }) {
             </>
           )}
         </div>
+      </div>
       </div>
     </section>
   )
