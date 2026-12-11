@@ -23,8 +23,8 @@ An interactive, step-by-step Python curriculum built specifically for **Data Eng
 | 1 | Python Foundations | Completed | 8 / 8 | Variables, casting, truthiness, operators, f-strings |
 | 2 | Conditional Statements | Completed | 8 / 8 | `if/elif/else`, `is None` guards, ternary, intervals |
 | 3 | Loops & Iteration | Completed | 8 / 8 | `for`, `while`, `range`, `enumerate`, `zip`, `break/continue` |
-| 4 | Strings & Text Cleaning | In Progress | 6 / 8 | Slicing, `.strip()`, `.split()`, `.isalnum()`, normalization *(Q7 next)* |
-| 5 | Regular Expressions (`re`) | Upcoming | 0 / 8 | Log parsing, capture groups, PII masking |
+| 4 | Strings & Text Cleaning | Completed | 8 / 8 | Slicing, `.strip()`, `.split()`, `.isalnum()`, version cmp, RLE |
+| 5 | Regular Expressions (`re`) | In Progress | 0 / 8 | Log parsing, capture groups, PII masking |
 | 6 | Lists & Tuples | Upcoming | 0 / 8 | Unpacking, mutations, sorting, nested rows |
 | 7 | Dictionaries & Sets | Upcoming | 0 / 8 | Hash lookups, `Counter`, `defaultdict`, deduplication |
 | 8 | Comprehensions | Upcoming | 0 / 8 | List, dict, set comprehensions |

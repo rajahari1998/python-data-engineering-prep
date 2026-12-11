@@ -1292,8 +1292,8 @@ print(f"Kept: {kept_count} | Dropped duplicates: {dropped_count}")`,
     number: 4,
     shortTitle: 'Strings & Text Cleaning',
     title: 'Strings & Text Cleaning (Built-in Methods & Parsing)',
-    status: 'in_progress',
-    solvedCount: 6,
+    status: 'completed',
+    solvedCount: 8,
     targetCount: 8,
     subtopics: [
       {
@@ -1645,7 +1645,6 @@ print(f"Cleaned: {cleaned}\\nIs palindrome? {is_pal_o1}")`,
         id: 't4-q7',
         number: 7,
         difficulty: 'Hard',
-        pending: true,
         title: 'Pipeline Version Comparator (LeetCode 165)',
         prompt: `Data platforms tag schemas and ETL packages with version strings such as "2.10" or "1.02.0". Comparing version strings directly in Python causes a classic bug: "2.10" > "2.2" returns False because Python compares strings alphabetically ('1' < '2') instead of numerically (10 > 2)!
 
@@ -1665,6 +1664,86 @@ Given two version strings containing numbers separated by ".", compare them nume
 version2 = "2.2.1"
 
 # Compare numerically segment-by-segment and print 1, -1, or 0`,
+        optimizedCode: `version1 = "2.10"
+version2 = "2.2.1"
+
+v1_parts = version1.split(".")
+v2_parts = version2.split(".")
+max_len = max(len(v1_parts), len(v2_parts))
+
+result = 0
+for i in range(max_len):
+    num1 = int(v1_parts[i]) if i < len(v1_parts) else 0
+    num2 = int(v2_parts[i]) if i < len(v2_parts) else 0
+
+    if num1 > num2:
+        result = 1
+        break
+    elif num1 < num2:
+        result = -1
+        break
+
+print(f"Comparison result: {result}")`,
+        explanation:
+          'int("02") strips leading zeros automatically, else 0 pads shorter versions cleanly (unlike zip), and break exits on the first differing segment.',
+      },
+      {
+        id: 't4-q8',
+        number: 8,
+        difficulty: 'Hard',
+        title: 'Log Stream Compression (Run-Length Encoding)',
+        prompt: `Telemetry and sensor pipelines often emit the same repeated status letter thousands of times in a row (for example, "AAAABBBCCDAA"). To shrink raw text storage before loading into a data lake, Data Engineers use Run-Length Encoding (RLE), replacing each consecutive run of identical characters with the character followed by its consecutive count.
+
+Given a non-empty string of characters, compress it into Run-Length Encoded format and print the compressed string. Notice that non-consecutive repeats must be counted separately (so "AAABBAA" compresses to "A3B2A2", not "A5B2").`,
+        sampleInput: '"AAAABBBCCDAA"',
+        expectedOutput: 'Compressed: A4B3C2D1A2',
+        constraints: [
+          'Solve it in one single for loop (O(n) time) using Topics 1–4 only (no re, lists, or dictionaries).',
+          'Watch out for the very last character group after the loop ends!',
+          'Make sure a 1-character string like "X" outputs "X1".',
+        ],
+        beginnerHint: 'Start with previous = raw[0], count = 1, loop over raw[1:], append f"{previous}{count}" when the letter changes, and flush the final group after the loop.',
+        interviewFocus: 'O(n) single-pass state tracking plus an empty-string guard (if not raw_text:) prevents IndexError on raw_text[0].',
+        starterCode: `raw_text = "AAAABBBCCDAA"
+# Compress consecutive runs into A4B3C2D1A2`,
+        userCode: `sample_input = "AAAABBBCCDAA"
+
+count = 1
+previous = sample_input[0]
+compressed = ""
+
+for ch in sample_input[1:]:
+    if ch == previous:
+        count += 1
+    else:
+        compressed += f"{previous}{count}"
+        previous = ch
+        count = 1
+compressed += f"{previous}{count}"
+
+print(f"Compressed: {compressed}")`,
+        optimizedCode: `raw_text = "AAAABBBCCDAA"
+
+if not raw_text:
+    compressed = ""
+else:
+    previous = raw_text[0]
+    count = 1
+    compressed = ""
+
+    for ch in raw_text[1:]:
+        if ch == previous:
+            count += 1
+        else:
+            compressed += f"{previous}{count}"
+            previous = ch
+            count = 1
+
+    compressed += f"{previous}{count}"
+
+print(f"Compressed: {compressed}")`,
+        explanation:
+          'Using += builds the full run-length output, slicing [1:] handles 1-char strings like "X" -> "X1", and an empty-string guard prevents IndexError.',
       },
     ],
   },
@@ -1673,9 +1752,29 @@ version2 = "2.2.1"
     number: 5,
     shortTitle: 'Regex (re)',
     title: 'Regular Expressions (re) for Log & PII Parsing',
-    status: 'upcoming',
+    status: 'in_progress',
     solvedCount: 0,
     targetCount: 8,
+    intro: {
+      whatIsIt:
+        'Regular Expressions (import re) are a pattern-matching mini-language inside Python used to search, extract, validate, and mask text patterns.',
+      purpose:
+        'Built-in .split() works well on fixed delimiters, while Regex handles messy application logs, mixed formats, and compliance redaction flexibly.',
+      deUsage: [
+        {
+          title: 'Unstructured Log Extraction',
+          detail: 'Pulling timestamps, user IDs, error codes, and latencies from noisy server log lines.',
+        },
+        {
+          title: 'Data Quality Pattern Validation',
+          detail: 'Validating email, phone, and YYYY-MM-DD formats before warehouse ingestion.',
+        },
+        {
+          title: 'PII Masking & Redaction',
+          detail: 'Hiding credit card digits, SSNs, or emails using re.sub() before analytics teams query the data.',
+        },
+      ],
+    },
     subtopics: [
       { title: 'Raw Strings & Tokens', items: ['r"..." raw strings', '\\d, \\w, \\s, .', '+, *, ?, {n}'] },
       { title: 'Extraction', items: ['re.search() & group()', 're.findall()', 'Capture groups ()'] },

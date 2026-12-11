@@ -10,8 +10,8 @@
 1. **Topic 1:** Python Foundations — Variables, Data Types, Type Casting & Operators *(Completed — 8/8)*
 2. **Topic 2:** Conditional Statements (`if` / `elif` / `else`, truthiness) *(Completed — 8/8)*
 3. **Topic 3:** Loops (`for`, `while`, `range`, `enumerate`, `zip`) *(Completed — 8/8)*
-4. **Topic 4:** Strings & Text Cleaning *(In Progress — 6/8; resuming at Q7)*
-5. **Topic 5:** Regular Expressions (`re`) for Log & PII Parsing
+4. **Topic 4:** Strings & Text Cleaning *(Completed — 8/8)*
+5. **Topic 5:** Regular Expressions (`re`) for Log & PII Parsing *(In Progress)*
 6. **Topic 6:** Lists & Tuples
 7. **Topic 7:** Dictionaries & Sets
 8. **Topic 8:** Comprehensions (List, Dict & Set)
@@ -1294,6 +1294,94 @@ while left < right:
 
 print(f"Cleaned: {cleaned}\nIs palindrome? {is_pal_o1}")
 ```
+
+#### Q7 (Hard): Pipeline Version Comparator (LeetCode 165 Style)
+* **Problem:** Data platforms tag schemas with version strings like `"2.10"` or `"1.02.0"`. Directly comparing `"2.10" > "2.2"` returns `False` alphabetically. Compare two version strings numerically segment by segment (treating missing trailing segments as `0`), printing `1` if `version1 > version2`, `-1` if `version1 < version2`, or `0` if equal.
+  * *Sample Input:* `version1 = "2.10"`, `version2 = "2.2.1"` → `Comparison result: 1`
+* **Optimized Solution:**
+```python
+version1 = "2.10"
+version2 = "2.2.1"
+
+v1_parts = version1.split(".")
+v2_parts = version2.split(".")
+max_len = max(len(v1_parts), len(v2_parts))
+
+result = 0
+for i in range(max_len):
+    num1 = int(v1_parts[i]) if i < len(v1_parts) else 0
+    num2 = int(v2_parts[i]) if i < len(v2_parts) else 0
+
+    if num1 > num2:
+        result = 1
+        break
+    elif num1 < num2:
+        result = -1
+        break
+
+print(f"Comparison result: {result}")
+```
+* **Key Takeaway:** `int("02")` strips leading zeros automatically, `else 0` pads unequal lengths (avoiding `zip()` truncation), and `break` exits on the first differing segment in $O(n + m)$ time.
+
+#### Q8 (Hard): Log Event Stream Compression (Run-Length Encoding / LeetCode 443 Style)
+* **Problem:** Telemetry and sensor pipelines emit repeated characters back-to-back (e.g., `"AAAABBBCCDAA"`). Using **one single `for` loop** ($O(n)$ time) and Topics 1–4 only, compress consecutive runs into `<char><count>` (so `"AAABBAA"` → `"A3B2A2"`, `"X"` → `"X1"`), without forgetting the final group after the loop.
+* **Your Code:**
+```python
+sample_input = "AAAABBBCCDAA"
+
+count = 1
+previous = sample_input[0]
+compressed = ""
+
+for ch in sample_input[1:]:
+    if ch == previous:
+        count += 1
+    else:
+        compressed += f"{previous}{count}"
+        previous = ch
+        count = 1
+compressed += f"{previous}{count}"
+
+print(f"Compressed: {compressed}")  # A4B3C2D1A2
+```
+* **Review & Optimized Version:** Logic is spot-on! Pro DE upgrade: add an **empty-string guard (`if not raw_text:`)** before accessing `raw_text[0]` so an empty log line never crashes with `IndexError`.
+```python
+raw_text = "AAAABBBCCDAA"
+
+if not raw_text:
+    compressed = ""
+else:
+    previous = raw_text[0]
+    count = 1
+    compressed = ""
+
+    for ch in raw_text[1:]:
+        if ch == previous:
+            count += 1
+        else:
+            compressed += f"{previous}{count}"
+            previous = ch
+            count = 1
+
+    compressed += f"{previous}{count}"
+
+print(f"Compressed: {compressed}")  # A4B3C2D1A2
+```
+
+---
+
+## Topic 5: Regular Expressions (`re`) for Log & PII Parsing
+
+### 5.1 What Is It & Why Does It Matter?
+* **What it is:** Regular Expressions (`import re`) are a mini pattern-matching language inside Python used to search, validate, extract, or mask text patterns (such as dates, user IDs, emails, or IP addresses).
+* **Purpose:** Built-in `.split()` works great on predictable delimiters, but real-world application logs, free-text fields, and compliance scrubbing need flexible patterns (`\d+`, `\w+`, capture groups `()`) to pull or mask data reliably.
+
+### 5.2 How Data Engineers Use It Daily
+* **Unstructured Log Extraction:** Pulling timestamps, `user_id`s, error codes, and latencies out of messy server log lines.
+* **Data Quality Pattern Validation:** Checking whether emails, phone numbers, or `YYYY-MM-DD` date strings conform to expected formats before loading into warehouse tables.
+* **PII Masking & Redaction:** Hiding credit card digits, SSNs, or emails with `re.sub()` before exposing datasets to analytics or downstream teams.
+
+
 
 
 
